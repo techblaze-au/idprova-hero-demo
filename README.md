@@ -26,11 +26,16 @@ npm install
 npm run demo
 ```
 
-The demo runs fully offline with real cryptography by default. To additionally mirror AID registration and `jti` revocation to the live hosted registry, set the following environment variable before running:
+The demo runs fully offline with real cryptography by default. To additionally mirror AID registration and `jti` revocation to the live hosted registry, set the following environment variables before running:
 
 ```bash
 export IDPROVA_REGISTRY_URL=https://idprova-registry.fly.dev
+export IDPROVA_REGISTRY_ADMIN_TOKEN=<admin-scoped DAT, Bearer-authenticated write access>
 ```
+
+`IDPROVA_REGISTRY_ADMIN_TOKEN` is required because the registry's `PUT /v1/aid/:id` and
+`POST /v1/dat/revoke` are write-auth-gated. Without it, live mode fails at registration
+with a 401.
 
 ## Architecture and trust boundaries
 

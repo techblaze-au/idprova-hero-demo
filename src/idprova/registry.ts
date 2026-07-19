@@ -73,6 +73,11 @@ export class Registry {
     return !!process.env.IDPROVA_REGISTRY_URL;
   }
 
+  private get authHeaders(): Record<string, string> {
+    const token = process.env.IDPROVA_REGISTRY_ADMIN_TOKEN;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
   private async fetchWithTimeout(
     url: string,
     options: RequestInit,
@@ -97,7 +102,7 @@ export class Registry {
 
     if (this.isLiveMode) {
       const stripped = stripDidPrefix(record.did);
-      const localDid = `did:idprova:${stripped}`;
+      const localDid = record.did;
 
       const publicKeyMultibase = record.publicKeyMultibase || ('z' + base58btcEncode(record.publicKeyBytes));
 
@@ -120,7 +125,7 @@ export class Registry {
         `${this.baseUrl}/v1/aid/${encodeURIComponent(stripped)}`,
         {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...this.authHeaders },
           body: JSON.stringify(aidDocument),
         },
         6000
@@ -171,7 +176,7 @@ export class Registry {
         `${this.baseUrl}/v1/dat/revoke`,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...this.authHeaders },
           body: JSON.stringify({
             jti,
             reason: 'demo',
